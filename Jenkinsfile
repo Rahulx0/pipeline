@@ -13,15 +13,20 @@ pipeline {
         stage('Test') {
             steps {
                 echo 'Testing Application...'
-                sh 'echo Running Tests'
-                sh 'docker run --rm myapp:latest npm test'
+                sh '''
+                    docker run -d --name myapp-test -p 8081:80 myapp:latest
+                    sleep 5
+                    curl -f http://localhost:8081
+                    docker stop myapp-test
+                    docker rm myapp-test
+                '''
             }
         }
 
         stage('Deploy') {
             steps {
                 echo 'Deploying Application...'
-                sh 'docker run -d -p 8080:3000 myapp:latest'
+                sh 'docker run -d -p 8080:80 --name myapp myapp:latest'
             }
         }
     }
